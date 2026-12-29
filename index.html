@@ -9,6 +9,13 @@ pre{white-space:pre-wrap;background:#020617;border-radius:14px;padding:16px;over
 table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #ffffff22;text-align:left}a{color:#7dd3fc}label{font-size:13px;color:#e2e8f0}</style></head><body><main class=wrap>
 <span class=tag>REST API Design</span><h1>Idempotent Orders API</h1><p class=muted><b>Industry problem:</b> Retries and double-clicks create duplicate orders and double charges when APIs lack idempotency, rate limits and safe pagination.</p><p><b>Solution:</b> REST API with token auth, Idempotency-Key replay protection, cursor pagination, ETag caching, rate limiting and an interactive API explorer frontend.</p>
 <section class=glass><h2>API explorer (simulated backend logic)</h2><label>Idempotency-Key</label><input id=key value="order-123">
-<button onclick=createOrder()>POST /orders</button> <button onclick=createOrder()>Retry same request</button><pre id=out></pre></section><section class=glass><h2>How it works</h2><p class=muted>Frontend (this page) + backend code in this repository. Demo data is labelled sample data; no fake customer metrics. Run the backend and tests from the README.</p>
+<button onclick=createOrder()>POST /orders</button> <button onclick=createOrder()>Retry same request</button><pre id=out></pre></section><section class=glass><h2>Published industry research</h2><div class=grid>
+<div><div class=kpi>46%</div>Integration barriers (Anthropic)</div>
+<div><div class=kpi>43%</div>Cost barriers (Anthropic)</div>
+<div><div class=kpi>42%</div>Data barriers (Anthropic)</div>
+<div><div class=kpi>61%</div>Data failures (Boomi)</div>
+<div><div class=kpi>25.5%</div>Only this share see real impact (Frends)</div>
+<div><div class=kpi>25%</div>Complexity barrier (Freshworks)</div></div>
+<p class=muted>How this project solves it: working frontend + backend in this repo, tests, traceable output, and no black-box claims — so integration, cost, data quality and complexity are addressed with code people can run and verify, not slides.</p></section><section class=glass><h2>How it works</h2><p class=muted>Frontend (this page) + backend code in this repository. Demo data is labelled sample data; no fake customer metrics. Run the backend and tests from the README.</p>
 <p><a href="https://github.com/umerhamodi">GitHub profile</a></p></section></main><script>let store={},seq=0;function createOrder(){if(store[key.value]){out.textContent='200 REPLAY (no duplicate created)\n'+JSON.stringify(store[key.value],null,2);return}
 store[key.value]={id:'ord_'+(++seq),status:'created',total:4999};out.textContent='201 CREATED\n'+JSON.stringify(store[key.value],null,2)}</script></body></html>
