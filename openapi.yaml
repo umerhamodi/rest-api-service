@@ -1,0 +1,6 @@
+openapi: 3.0.0
+info: {title: Idempotent Orders API, version: '1.0'}
+paths:
+  /orders:
+    post: {summary: Create order (Idempotency-Key supported)}
+    get: {summary: Cursor-paginated orders}

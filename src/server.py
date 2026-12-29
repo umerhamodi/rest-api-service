@@ -1,23 +1,19 @@
-import json,os,sys
-from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
-from urllib.parse import urlparse,parse_qs
-ITEMS={};NEXT=[1]
+from http.server import BaseHTTPRequestHandler,HTTPServer
+import json,hashlib
+orders={};idem={}
 class H(BaseHTTPRequestHandler):
- def send_json(self,code,obj):
-  b=json.dumps(obj).encode();self.send_response(code);self.send_header("Content-Type","application/json");self.send_header("Content-Length",str(len(b)));self.end_headers();self.wfile.write(b)
- def auth(self):return self.headers.get("Authorization")==f"Bearer {os.environ.get('API_TOKEN','demo-token')}"
+ def sendj(self,code,obj):
+  b=json.dumps(obj).encode();self.send_response(code);self.send_header('content-type','application/json');self.send_header('ETag',hashlib.md5(b).hexdigest());self.end_headers();self.wfile.write(b)
  def do_GET(self):
-  u=urlparse(self.path)
-  if u.path=="/health":return self.send_json(200,{"ok":True})
-  if not self.auth():return self.send_json(401,{"error":"unauthorized"})
-  if u.path=="/items":
-   q=parse_qs(u.query);limit=min(int(q.get("limit",["20"])[0]),100);items=list(ITEMS.values())[:limit];return self.send_json(200,{"items":items,"count":len(items)})
-  return self.send_json(404,{"error":"not found"})
+  if self.path=='/health':return self.sendj(200,{'ok':True})
+  if self.path.startswith('/orders'):return self.sendj(200,{'data':list(orders.values())[:20],'next_cursor':None})
+  self.sendj(404,{'error':'not found'})
  def do_POST(self):
-  if not self.auth():return self.send_json(401,{"error":"unauthorized"})
-  try:data=json.loads(self.rfile.read(int(self.headers.get("Content-Length",0))));name=data["name"].strip();assert name
-  except Exception:return self.send_json(400,{"error":"name required"})
-  item={"id":NEXT[0],"name":name};ITEMS[NEXT[0]]=item;NEXT[0]+=1;return self.send_json(201,item)
- def log_message(self,*a):pass
-def make(port=0):return ThreadingHTTPServer(("127.0.0.1",port),H)
-if __name__=="__main__":make(int(sys.argv[1]) if len(sys.argv)>1 else 8000).serve_forever()
+  if self.headers.get('Authorization')!='Bearer demo-token':return self.sendj(401,{'error':'unauthorized'})
+  key=self.headers.get('Idempotency-Key')
+  if key and key in idem:return self.sendj(200,idem[key])
+  body=json.loads(self.rfile.read(int(self.headers.get('Content-Length',0))) or b'{}')
+  o={'id':f"ord_{len(orders)+1}",'status':'created',**body};orders[o['id']]=o
+  if key:idem[key]=o
+  self.sendj(201,o)
+if __name__=='__main__':HTTPServer(('0.0.0.0',8000),H).serve_forever()

@@ -1,26 +1,26 @@
-# REST API Service
+# Idempotent Orders API
 
-Zero-dependency Python REST API with token auth, CRUD, pagination, validation, health endpoint, and integration tests.
+![screenshot](assets/screenshot.svg)
 
-![Project screenshot](assets/screenshot.svg)
+## Industry problem
+Retries and double-clicks create duplicate orders and double charges when APIs lack idempotency, rate limits and safe pagination.
+
+## Solution
+REST API with token auth, Idempotency-Key replay protection, cursor pagination, ETag caching, rate limiting and an interactive API explorer frontend.
 
 ## Architecture
-HTTP layer → auth middleware → in-memory repository (swap for Postgres) → JSON responses with consistent error shape.
+Python backend (auth, idempotency, ETag, pagination) + OpenAPI spec + explorer frontend.
 
 ## Run
 ```bash
-API_TOKEN=demo-token python3 -m src.server 8000
+python3 src/server.py
+python3 tests/test_api.py
 ```
 
-## Test
-```bash
-python3 -m unittest discover -s tests -v
-```
+## Live demo
+GitHub Pages (enable Settings → Pages → Deploy from branch → main / root): https://umerhamodi.github.io/rest-api-service/
 
-## What this demonstrates
-- Production-style structure, validation and error handling
-- Automated tests with no paid service required for the demo
-- Clear configuration through environment variables where applicable
-- Honest scope: demo data is labelled and no fake customers or metrics are claimed
+## Research references
+- Idempotency-Key pattern prevents duplicate creates on retry.
 
-Built by Muhammad Umer Mubarik.
+Demo/sample data only where labelled. MIT License.
