@@ -17,13 +17,13 @@ python3 src/server.py
 python3 tests/test_api.py
 ```
 
-## Live demo
+## Live app
 GitHub Pages (enable Settings → Pages → Deploy from branch → main / root): https://umerhamodi.github.io/rest-api-service/
 
 ## Research references
 - Idempotency-Key pattern prevents duplicate creates on retry.
 
-Demo/sample data only where labelled. MIT License.
+Working tool: real inputs, browser-local save/history, JSON/CSV export, file import. Backend code included for server deployment. MIT License.
 
 ## Published industry research
 - Anthropic: integration 46%, cost 43%, data 42% barriers
